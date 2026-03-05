@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Связка по Таю — HTX</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    color: #e8e8f0;
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(255,140,0,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,200,150,0.05) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .post {
+    background: #111118;
+    border: 1px solid #222230;
+    border-radius: 16px;
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .post::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #ff8c00, #ffb347, #00c896);
+  }
+
+  .header {
+    margin-bottom: 28px;
+  }
+
+  .flag { font-size: 32px; margin-bottom: 8px; display: block; }
+
+  .title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: #ff8c00;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #222230;
+    margin: 24px 0;
+  }
+
+  .step-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff8c00;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #c8c8d8;
+    line-height: 1.6;
+  }
+
+  .row .arrow { color: #ff8c00; flex-shrink: 0; }
+
+  .highlight {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .conditions-box {
+    background: #0d0d15;
+    border: 1px solid #1e1e2e;
+    border-left: 3px solid #ff8c00;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.9;
+    color: #aaaabc;
+  }
+
+  .conditions-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff8c00;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+
+  .body-text {
+    font-size: 14px;
+    color: #b0b0c0;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+
+  .order-card {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .order-green {
+    background: rgba(0, 200, 100, 0.07);
+    border: 1px solid rgba(0, 200, 100, 0.2);
+  }
+
+  .order-red {
+    background: rgba(255, 80, 80, 0.07);
+    border: 1px solid rgba(255, 80, 80, 0.2);
+  }
+
+  .order-green .dot { color: #00c864; margin-right: 8px; }
+  .order-red .dot { color: #ff5050; margin-right: 8px; }
+
+  .math-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .math-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1a1a28;
+    color: #b0b0c0;
+  }
+
+  .math-table tr:last-child td { border-bottom: none; }
+  .math-table .label { color: #888898; font-size: 12px; }
+  .math-table .val { color: #ffffff; font-weight: 700; text-align: right; }
+  .math-table .result td { background: rgba(255,140,0,0.06); }
+  .math-table .result .val { color: #ff8c00; font-size: 16px; }
+
+  .rates-box {
+    background: #0d0d15;
+    border: 1px solid #1e1e2e;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+
+  .rate-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #1a1a28;
+    font-size: 13px;
+  }
+
+  .rate-row:last-child { border-bottom: none; }
+  .rate-label { color: #888898; }
+  .rate-val { color: #ffffff; font-weight: 700; }
+  .rate-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+  .badge-ok { background: rgba(0,200,100,0.15); color: #00c864; }
+  .badge-warn { background: rgba(255,140,0,0.15); color: #ff8c00; }
+
+  .warning-box {
+    background: rgba(255, 60, 60, 0.07);
+    border: 1px solid rgba(255, 60, 60, 0.25);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 24px;
+  }
+
+  .warning-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ff5050;
+    margin-bottom: 6px;
+  }
+
+  .warning-text {
+    font-size: 13px;
+    color: #cc8888;
+    line-height: 1.6;
+  }
+
+  .copy-btn {
+    display: block;
+    width: 100%;
+    margin-top: 28px;
+    padding: 14px;
+    background: linear-gradient(135deg, #ff8c00, #ffb347);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.2s;
+  }
+
+  .copy-btn:hover { opacity: 0.85; }
+  .copy-btn.copied { background: linear-gradient(135deg, #00c864, #00a050); color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="post" id="post-content">
+
+    <div class="header">
+      <span class="flag">🇹🇭</span>
+      <div class="title">НАШУМЕВШАЯ «СВЯЗКА» ПО ТАЮ</div>
+      <div class="subtitle">Принцип — Белый Треугол · HTX P2P</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="step-label">ШАГ 1 — Ордер на покупку USDT</div>
+    <div class="row"><span class="arrow">→</span><span>Биржа: <span class="highlight">HTX P2P</span></span></div>
+    <div class="row"><span class="arrow">→</span><span>Курс покупки: <span class="highlight">31 THB</span> за 1 USDT</span></div>
+    <div class="row"><span class="arrow">→</span><span>Лимиты: от <span class="highlight">5 000 THB</span></span></div>
+    <div class="row"><span class="arrow">→</span><span>В условиях: перевод от третьего лица</span></div>
+
+    <div class="conditions-box">
+      <div class="conditions-title">📋 Условия на покупку</div>
+      ТОП обменник на Пхукете<br>
+      Только чистые баты<br>
+      Крупные сделки<br><br>
+      I work fast and safety<br>
+      Only clean baht<br>
+      Tg for cooperation and communicated — @<br>
+      3rd party are accepted<br>
+      Top merchant from Bybit, I pumping new account<br>
+      DeepPocket not accepted<br><br>
+      ยอมรับบุคคลที่สาม<br>
+      พ่อค้าชั้นนำจาก Bybit<br>
+      ฉันกำลังปั๊มบัญชีใหม่
+    </div>
+
+    <hr class="divider">
+
+    <div class="step-label">ШАГ 2 — Пришёл ордер на 30 000 THB</div>
+    <div class="body-text">Сразу выставляем ордер на <span class="highlight">продажу USDT</span> по курсу <span class="highlight">39 THB</span>. Лимиты — от 30 000 до 30 000 THB, чтобы закрыть одним переводом. В условиях: принимаем средства от третьего лица.</div>
+
+    <div class="conditions-box">
+      <div class="conditions-title">📋 Условия на продажу</div>
+      Работаю быстро и честно<br><br>
+      I work fast and safety<br>
+      Tg for cooperation and communicated — @<br>
+      3rd party are accepted<br>
+      Top merchant from Bybit, I pumping new account<br><br>
+      ยอมรับบุคคลที่สาม<br>
+      พ่อค้าชั้นนำจาก Bybit<br>
+      ฉันกำลังปั๊มบัญชีใหม่
+    </div>
+
+    <hr class="divider">
+
+    <div class="step-label">ШАГ 3 — Два активных ордера</div>
+
+    <div class="order-card order-green">
+      <span class="dot">🟢</span><span class="highlight">Покупка 30 000 THB</span><br>
+      <span style="color:#888898; font-size:13px; padding-left:22px; display:block;">Контрагент даёт реквизиты и ждёт поступления</span>
+    </div>
+    <div class="order-card order-red">
+      <span class="dot">🔴</span><span class="highlight">Продажа 30 000 THB</span><br>
+      <span style="color:#888898; font-size:13px; padding-left:22px; display:block;">Контрагент ждёт реквизиты, чтобы перевести средства</span>
+    </div>
+
+    <div class="body-text" style="margin-top:14px;">
+      Берём реквизиты контрагента на покупку → передаём контрагенту на продажу → он переводит деньги → ждём закрытия ордера на покупку → только после этого закрываем ордер на продажу.
+    </div>
+
+    <hr class="divider">
+
+    <div class="step-label">📊 Математика сделки</div>
+    <table class="math-table">
+      <tr>
+        <td class="label">🟢 Покупка по 31 THB</td>
+        <td class="label">30 000 ÷ 31</td>
+        <td class="val">967.74 USDT</td>
+      </tr>
+      <tr>
+        <td class="label">🔴 Продажа по 39 THB</td>
+        <td class="label">30 000 ÷ 39</td>
+        <td class="val">769.23 USDT</td>
+      </tr>
+      <tr class="result">
+        <td class="label">✅ Прибыль с одной сделки</td>
+        <td class="label"></td>
+        <td class="val">+198.5 USDT<br><span style="font-size:12px; color:#aaa;">≈ 16 078 ₽</span></td>
+      </tr>
+    </table>
+
+    <hr class="divider">
+
+    <div class="step-label">📌 Курсы на 5 марта 2026</div>
+    <div class="rates-box">
+      <div class="rate-row">
+        <span class="rate-label">USDT / THB (рыночный)</span>
+        <span class="rate-val">~31.7 THB <span class="rate-badge badge-warn">ориентир</span></span>
+      </div>
+      <div class="rate-row">
+        <span class="rate-label">THB / RUB (ЦБ)</span>
+        <span class="rate-val">2.46 ₽ <span class="rate-badge badge-ok">✓</span></span>
+      </div>
+      <div class="rate-row">
+        <span class="rate-label">USDT / RUB (P2P)</span>
+        <span class="rate-val">~81 ₽ <span class="rate-badge badge-ok">✓</span></span>
+      </div>
+      <div class="rate-row">
+        <span class="rate-label">Доллар ЦБ</span>
+        <span class="rate-val">77.80 ₽ <span class="rate-badge badge-ok">✓</span></span>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <div class="warning-title">⚠️ ГЛАВНЫЙ НЮАНС!!!</div>
+      <div class="warning-text">Для работы нужен специальный <strong>Мейкер на тайские баты</strong>. Без него связка не работает.</div>
+    </div>
+
+  </div>
+
+  <button class="copy-btn" onclick="copyText(this)">📋 СКОПИРОВАТЬ ТЕКСТ ДЛЯ ТЕЛЕГРАМА</button>
+</div>
+
+<script>
+function copyText(btn) {
+  const text = `🇹🇭 НАШУМЕВШАЯ «СВЯЗКА» ПО ТАЮ
+Принцип работы похож на БЕЛЫЙ ТРЕУГОЛ
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+ШАГ 1 — Ордер на покупку USDT
+
+→ Биржа: HTX P2P
+→ Курс покупки: 31 THB за 1 USDT
+→ Лимиты: от 5 000 THB
+→ В условиях: перевод от третьего лица
+
+📋 Условия на покупку:
+
+ТОП обменник на Пхукете
+Только чистые баты
+Крупные сделки
+
+I work fast and safety
+Only clean baht
+Tg for cooperation and communicated — @
+3rd party are accepted
+Top merchant from Bybit, I pumping new account
+DeepPocket not accepted
+
+ยอมรับบุคคลที่สาม
+พ่อค้าชั้นนำจาก Bybit
+ฉันกำลังปั๊มบัญชีใหม่
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+ШАГ 2 — Пришёл ордер на 30 000 THB
+
+Сразу выставляем ордер на продажу USDT по курсу 39 THB. Лимиты — от 30 000 до 30 000 THB. В условиях: принимаем средства от третьего лица.
+
+📋 Условия на продажу:
+
+Работаю быстро и честно
+
+I work fast and safety
+Tg for cooperation and communicated — @
+3rd party are accepted
+Top merchant from Bybit, I pumping new account
+
+ยอมรับบุคคลที่สาม
+พ่อค้าชั้นนำจาก Bybit
+ฉันกำลังปั๊มบัญชีใหม่
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+ШАГ 3 — Два активных ордера
+
+🟢 Покупка 30 000 THB — контрагент даёт реквизиты и ждёт поступления
+🔴 Продажа 30 000 THB — контрагент ждёт реквизиты чтобы перевести деньги
+
+Берём реквизиты контрагента на покупку → передаём контрагенту на продажу → он переводит деньги → ждём закрытия ордера на покупку → только после этого закрываем ордер на продажу.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+📊 Математика сделки:
+
+🟢 Покупка по 31 THB → 30 000 ÷ 31 = 967.74 USDT
+🔴 Продажа по 39 THB → 30 000 ÷ 39 = 769.23 USDT
+✅ Прибыль с одной сделки: +198.5 USDT (≈ 16 078 ₽)
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+📌 Курсы на 5 марта 2026:
+— USDT/THB: ~31.7 THB
+— THB/RUB (ЦБ): 2.46 ₽
+— USDT/RUB (P2P): ~81 ₽
+— Доллар ЦБ: 77.80 ₽
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ ГЛАВНЫЙ НЮАНС!!!
+Для работы нужен специальный Мейкер на тайские баты
+Без него связка не работает`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ СКОПИРОВАНО — ВСТАВЛЯЙ В ТЕЛЕГРАМ';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 СКОПИРОВАТЬ ТЕКСТ ДЛЯ ТЕЛЕГРАМА';
+      btn.classList.remove('copied');
+    }, 3000);
+  });
+}
+</script>
+</body>
+</html>
